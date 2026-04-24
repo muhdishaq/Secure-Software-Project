@@ -1,0 +1,115 @@
+-- 1. Create the Database
+CREATE DATABASE IF NOT EXISTS `al_haqiqa_db` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+USE `al_haqiqa_db`;
+
+-- --------------------------------------------------------
+
+-- 2. Create Table: users
+CREATE TABLE `users` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `username` varchar(50) NOT NULL,
+  `email` varchar(100) NOT NULL,
+  `password` varchar(255) DEFAULT NULL,
+  `role` enum('Admin','Editor','Journalist','Subscriber') DEFAULT 'Subscriber',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `full_name` varchar(100) DEFAULT NULL,
+  `dob` date DEFAULT NULL,
+  `profile_pic` varchar(255) DEFAULT 'default.png',
+  `payment_status` enum('Free','Premium') DEFAULT 'Free',
+  `force_password_change` tinyint(1) DEFAULT 0,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `username` (`username`),
+  UNIQUE KEY `email` (`email`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 3. Create Table: analysis_rules
+CREATE TABLE `analysis_rules` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `category` enum('Sport','Politic','Innovation','Travel','Fashion','Crime') NOT NULL,
+  `keywords` text NOT NULL,
+  `weight` enum('High','Medium','Low') DEFAULT 'Medium',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 4. Create Table: articles
+CREATE TABLE `articles` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `title` varchar(255) NOT NULL,
+  `category` enum('Sport','Politic','Innovation','Travel','Fashion') NOT NULL,
+  `content` text NOT NULL,
+  `image` varchar(255) DEFAULT 'news_default.jpg',
+  `author_id` int(11) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  `status` enum('Draft','Published') DEFAULT 'Draft',
+  PRIMARY KEY (`id`),
+  KEY `author_id` (`author_id`),
+  CONSTRAINT `articles_ibfk_1` FOREIGN KEY (`author_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 5. Create Table: audit_logs
+CREATE TABLE `audit_logs` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `action` varchar(255) NOT NULL,
+  `performed_by` varchar(100) NOT NULL,
+  `target_user` varchar(100) DEFAULT NULL,
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 6. Create Table: payments
+CREATE TABLE `payments` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `amount` decimal(10,2) NOT NULL,
+  `transaction_id` varchar(100) NOT NULL,
+  `status` varchar(20) DEFAULT 'Success',
+  `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `payments_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 7. Create Table: reading_history
+CREATE TABLE `reading_history` (
+  `id` int(11) NOT NULL AUTO_INCREMENT,
+  `user_id` int(11) NOT NULL,
+  `category_viewed` varchar(50) NOT NULL,
+  `viewed_at` timestamp NOT NULL DEFAULT current_timestamp(),
+  PRIMARY KEY (`id`),
+  KEY `user_id` (`user_id`),
+  CONSTRAINT `reading_history_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- --------------------------------------------------------
+
+-- 8. Insert Data: users
+INSERT INTO `users` (`id`, `username`, `email`, `password`, `role`, `created_at`, `full_name`, `payment_status`) VALUES
+(2, 'ishaq', 'ishaq@alhaqiqa.com', '$2y$10$.bNl8ZrkNaan4PqslXnZYu8Lkh4HxcTDMSRhyZooEGQvk1fz/n1Zi', 'Admin', '2025-12-26 17:27:30', 'Super Admin Ishaq', 'Premium'),
+(6, 'aulia', 'aulia@gmail.com', '$2y$10$1kN19YhTxR/sykEDoZc1Auu73FuqfIEGA30ZzHMI69dacNvj6DTCW', 'Subscriber', '2025-12-26 18:22:20', NULL, 'Free'),
+(7, 'kani', 'kani@gmail.com', '$2y$10$Oa.rLvhXF6o7mgNvn8eWO./u7IBfK6BHq2PML1joLqOFfSh.hIc2u', 'Editor', '2025-12-26 19:11:13', NULL, 'Premium'),
+(8, 'najwah', 'najwah@gmail.com', '$2y$10$wBtkSA5FRj9mnEKIqm6YJegNPxT3ZJmG2imaEQrgWf/VxlrOWyBEa', 'Journalist', '2025-12-26 19:14:44', NULL, 'Premium');
+
+-- 9. Insert Data: analysis_rules
+INSERT INTO `analysis_rules` (`id`, `category`, `keywords`, `weight`) VALUES
+(1, 'Politic', 'Council, Mayor, Vote, Election, Parliament', 'High'),
+(2, 'Sport', 'NFL, Bowl, Goal, Match, Athlete, Betting', 'Medium'),
+(3, 'Innovation', 'CDC, Virus, Health, Tech, AI, Research', 'High'),
+(4, 'Crime', 'Deputy, Shooting, Investigation, Arrest, Police', 'Medium');
+
+-- 10. Insert Data: articles
+INSERT INTO `articles` (`id`, `title`, `category`, `content`, `author_id`, `status`) VALUES
+(9, 'Kuala Lumpur City Centre', 'Travel', 'The Kuala Lumpur City Centre (KLCC) is one of Malaysia...', 8, 'Published'),
+(10, 'Penang and KOMTAR', 'Travel', 'Penang is one of Malaysia’s most vibrant states...', 8, 'Published'),
+(12, 'Liverpool 7–0 Victory', 'Sport', 'Liverpool delivered one of the most memorable results...', 8, 'Published'),
+(13, 'Innovation Progress', 'Innovation', 'Innovation is the process of creating new ideas...', 8, 'Published');
+
+-- 11. Insert Data: payments
+INSERT INTO `payments` (`user_id`, `amount`, `transaction_id`, `status`) VALUES
+(6, 9.99, 'TXN-D95A1108', 'Success'),
+(6, 9.99, 'TXN-7C3FA8BB', 'Success');
+
+-- 12. Insert Data: audit_logs
+INSERT INTO `audit_logs` (`action`, `performed_by`, `target_user`) VALUES
+('Created New Editor Account', 'ishaq', 'kani'),
+('Created New Journalist Account', 'ishaq', 'najwah');
