@@ -1,0 +1,86 @@
+/* --- LAYERING & NAVIGATION FIXES --- */
+
+/* 1. Ensure Top Dark Navbar is always on the highest layer */
+.navbar.bg-dark {
+    z-index: 1050 !important; 
+    position: relative;
+}
+
+/* 2. Ensure Sticky Category Menu stays below the dropdowns */
+.sticky-top {
+    z-index: 1020 !important;
+    top: 0;
+}
+
+/* 3. Dropdown Menu specific layer */
+.dropdown-menu {
+    z-index: 1060 !important;
+    border: none;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+}
+
+/* --- CATEGORY MENU HOVER EFFECT --- */
+.border-bottom-hover {
+    border-bottom: 3px solid transparent;
+    transition: all 0.3s ease;
+}
+
+.border-bottom-hover:hover {
+    border-bottom: 3px solid #dc3545; /* Al-Haqiqa Red */
+    color: #dc3545 !important;
+    background-color: #f8f9fa;
+}
+
+/* --- NEWS CARD & UI EFFECTS --- */
+
+.news-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.news-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 10px 20px rgba(0,0,0,0.1) !important;
+}
+
+/* Rounded sections */
+.rounded-4 { border-radius: 1.5rem !important; }
+
+/* Custom Inputs focus state */
+.form-control:focus {
+    background-color: #fff !important;
+    border: 1px solid #dc3545 !important;
+    box-shadow: none;
+}
+
+/* Link and Dropdown branding colors */
+.navbar .text-light.small:hover {
+    color: #dc3545 !important;
+    transition: 0.3s;
+}
+
+.dropdown-item:active {
+    background-color: #dc3545;
+}
+
+/* Logo styling */
+.navbar-brand {
+    letter-spacing: -1px;
+}
+
+/* Profile Image Styling */
+.img-thumbnail-custom {
+    border: 3px solid #dc3545;
+    padding: 5px;
+    background-color: #fff;
+    transition: all 0.3s ease;
+}
+
+.img-thumbnail-custom:hover {
+    transform: scale(1.05);
+    border-color: #343a40; /* Darker red or black on hover */
+}
+
+/* Form Helper text */
+.x-small {
+    font-size: 0.75rem;
+}
